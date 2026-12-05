@@ -1,15 +1,39 @@
-# Pregunta 3: Pago de servicios (Bill Pay)
-#
-# Escribe aquí la Feature de pagos (etiqueta @pagos).
-# Reutiliza el paso "Given que Ana es un cliente registrado en ParaBank".
-#
-# Escenario 1 (@regresion): Scenario Outline con dos pagos desde la cuenta principal.
-#   beneficiario "Luz del Sur", monto 120.50
-#   beneficiario "Sedapal",     monto 45
-#   Resultado esperado:
-#     título  -> "Bill Payment Complete"
-#     mensaje -> "Bill Payment to <beneficiario> in the amount of $<monto> from account <cuenta principal> was successful."
-#     (el monto se muestra con dos decimales, por ejemplo $45.00)
-#
-# Escenario 2 (@validaciones): la cuenta de verificación no coincide con el número de cuenta.
-#   mensaje -> "The account numbers do not match."
+@pagos
+Feature: Pago de servicios (Bill Pay)
+
+  Background:
+    Given que Ana es un cliente registrado en ParaBank
+
+  @regresion
+  Scenario Outline: Realizar un pago de servicios desde la cuenta principal
+    When realiza un pago con los datos del beneficiario
+      | nombre             | <beneficiario> |
+      | direccion          | Av. Espana 123 |
+      | ciudad             | Trujillo       |
+      | estado             | La Libertad    |
+      | codigoPostal       | 13001          |
+      | telefono           | 987654321      |
+      | cuenta             | 123456         |
+      | verificarCuenta    | 123456         |
+      | monto              | <monto>        |
+    Then debería ver el titulo de pago "Bill Payment Complete"
+    And debería ver la confirmacion del pago a "<beneficiario>" por "<monto>"
+
+    Examples:
+      | beneficiario | monto  |
+      | Luz del Sur  | 120.50 |
+      | Sedapal      | 45     |
+
+  @validaciones
+  Scenario: Validar que los numeros de cuenta del beneficiario coincidan
+    When realiza un pago con los datos del beneficiario
+      | nombre          | Luz del Sur    |
+      | direccion       | Av. Espana 123 |
+      | ciudad          | Trujillo       |
+      | estado          | La Libertad    |
+      | codigoPostal    | 13001          |
+      | telefono        | 987654321      |
+      | cuenta          | 123456         |
+      | verificarCuenta | 654321         |
+      | monto           | 120.50         |
+    Then debería ver el error de pago "The account numbers do not match."
